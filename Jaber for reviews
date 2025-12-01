@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تطبيق تقييم الشخصيات</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b0b0c">
+    <meta name="description" content="تطبيق تقييم الشخصيات - يعمل بدون إنترنت">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- iOS Meta Tags -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="تقييم الشخصيات">
+    
+    <style>
+    body{
+        background:#0b0b0c;
+        font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        color:white;
+        text-align:center;
+        margin:0;
+        padding:0;
+        -webkit-tap-highlight-color:transparent;
+        overflow-x:hidden;
+    }
+    
+    /* PWA Install Banner */
+    #installBanner{
+        position:fixed;
+        bottom:0;
+        left:0;
+        right:0;
+        background:linear-gradient(135deg, #ff005c, #ff2a82);
+        padding:15px;
+        display:none;
+        z-index:1001;
+        box-shadow:0 -2px 10px rgba(0,0,0,0.3);
+    }
+    #installBanner button{
+        background:white;
+        color:#ff005c;
+        border:none;
+        padding:10px 20px;
+        border-radius:25px;
+        font-weight:bold;
+        cursor:pointer;
+        margin:0 5px;
+    }
+    
+    h1{
+        margin-top:20px;
+        font-size:28px;
+        padding:0 15px;
+        color:#fff;
+        text-shadow:0 2px 4px rgba(0,0,0,0.5);
+    }
+    
+    #formTitle{
+        margin:10px 15px 20px;
+        font-size:22px;
+        color:#ff005c;
+        cursor:pointer;
+        display:inline-block;
+        padding:12px 20px;
+        border-radius:12px;
+        transition:0.3s;
+        background:rgba(255,0,92,0.15);
+        border:2px solid rgba(255,0,92,0.4);
+        box-shadow:0 4px 15px rgba(255,0,92,0.2);
+    }
+    #formTitle:hover{
+        background:rgba(255,0,92,0.25);
+        transform:translateY(-3px);
+        box-shadow:0 6px 20px rgba(255,0,92,0.3);
+    }
+    
+    #menuBtn{
+        font-size:32px;
+        position:fixed;
+        right:15px;
+        top:15px;
+        cursor:pointer;
+        background:rgba(255,0,92,0.95);
+        padding:10px 15px;
+        border-radius:12px;
+        z-index:1000;
+        box-shadow:0 4px 15px rgba(255,0,92,0.4);
+        transition:0.3s;
+        border:none;
+        color:white;
+    }
+    #menuBtn:hover{
+        background:#ff2a82;
+        transform:scale(1.1) rotate(90deg);
+    }
+    
+    #sideMenu{
+        position:fixed;
+        width:0;
+        height:100%;
+        top:0;
+        right:0;
+        background:linear-gradient(135deg, #181818, #1a1a1a);
+        overflow-x:hidden;
+        overflow-y:auto;
+        transition:.35s;
+        padding-top:80px;
+        border-left:4px solid #ff005c;
+        z-index:999;
+        box-shadow:-5px 0 25px rgba(0,0,0,0.6);
+    }
+    
+    #sideMenu button{
+        width:85%;
+        margin:12px auto;
+        padding:14px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        gap:10px;
+        background:linear-gradient(135deg, #ff005c, #ff2a82);
+        color:white;
+        border:none;
+        border-radius:12px;
+        font-size:18px;
+        cursor:pointer;
+        transition:0.3s;
+        box-shadow:0 4px 12px rgba(255,0,92,0.3);
+    }
+    #sideMenu button:hover{
+        transform:translateX(-8px);
+        box-shadow:0 8px 20px rgba(255,0,92,0.4);
+    }
+    
+    .container{
+        display:grid;
+        grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+        gap:25px;
+        padding:25px;
+        margin-bottom:30px;
+        max-width:1400px;
+        margin-left:auto;
+        margin-right:auto;
+    }
+    
+    .card{
+        background:linear-gradient(135deg, #161616, #1a1a1a);
+        border-radius:18px;
+        overflow:hidden;
+        position:relative;
+        transition:0.4s;
+        padding-bottom:20px;
+        border:1px solid rgba(255,255,255,0.15);
+        box-shadow:0 8px 25px rgba(0,0,0,0.4);
+        height:fit-content;
+        min-height:520px;
+        display:flex;
+        flex-direction:column;
+    }
+    .card:hover{
+        transform:translateY(-8px);
+        box-shadow:0 15px 30px rgba(255,0,92,0.3);
+        border-color:rgba(255,0,92,0.5);
+    }
+    
+    .card img{
+        width:100%;
+        height:250px;
+        object-fit:cover;
+        border-radius:18px 18px 0 0;
+        transition:0.3s;
+        border-bottom:3px solid #ff005c;
+    }
+    .card:hover img{
+        transform:scale(1.02);
+    }
+    
+    .name{
+        background:linear-gradient(135deg, #222, #2a2a2a);
+        padding:15px;
+        font-size:19px;
+        font-weight:bold;
+        border-bottom:3px solid #ff005c;
+        cursor:text;
+        margin:0;
+        min-height:60px;
+        outline:none;
+        word-break:break-word;
+        flex-shrink:0;
+        transition:0.3s;
+    }
+    .name:focus{
+        background:linear-gradient(135deg, #2a2a2a, #333);
+        box-shadow:inset 0 0 0 2px #ff005c;
+    }
+    
+    textarea{
+        width:90%;
+        margin:15px auto;
+        display:block;
+        padding:12px;
+        border-radius:12px;
+        border:2px solid rgba(255,0,92,0.4);
+        font-size:16px;
+        resize:vertical;
+        min-height:120px;
+        max-height:200px;
+        background:rgba(34,34,34,0.8);
+        color:white;
+        outline:none;
+        transition:0.3s;
+        line-height:1.6;
+        flex-grow:1;
+    }
+    textarea:focus{
+        border-color:#ff005c;
+        box-shadow:0 0 15px rgba(255,0,92,0.3);
+        background:rgba(40,40,40,0.9);
+    }
+    
+    .btn, .add-image-btn{
+        display:block;
+        margin:12px auto;
+        padding:10px 15px;
+        font-size:15px;
+        border-radius:10px;
+        cursor:pointer;
+        width:120px;
+        text-align:center;
+        color:white;
+        border:none;
+        background:linear-gradient(135deg, #ff005c, #ff2a82);
+        transition:0.3s;
+        font-weight:bold;
+        box-shadow:0 4px 10px rgba(255,0,92,0.3);
+        flex-shrink:0;
+    }
+    .btn:hover, .add-image-btn:hover{
+        transform:scale(1.08);
+        box-shadow:0 6px 15px rgba(255,0,92,0.4);
+    }
+    
+    .change-img{
+        font-size:20px;
+        background:linear-gradient(135deg, #ff005c, #ff2a82);
+        color:white;
+        padding:8px 12px;
+        border-radius:10px;
+        cursor:pointer;
+        transition:0.3s;
+        border:none;
+        min-width:45px;
+        box-shadow:0 3px 8px rgba(255,0,92,0.3);
+    }
+    .change-img:hover{
+        transform:scale(1.15);
+        box-shadow:0 5px 15px rgba(255,42,130,0.5);
+    }
+    
+    .image-controls{
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        gap:20px;
+        margin:15px 0;
+        padding:0 15px;
+        flex-wrap:wrap;
+    }
+    
+    .image-count{
+        font-size:14px;
+        color:#aaa;
+        background:rgba(255,255,255,0.1);
+        padding:4px 10px;
+        border-radius:20px;
+    }
+    
+    /* Toast Notification */
+    #toast{
+        position:fixed;
+        bottom:25px;
+        left:50%;
+        transform:translateX(-50%);
+        background:linear-gradient(135deg, #ff005c, #ff2a82);
+        color:white;
+        padding:15px 30px;
+        border-radius:30px;
+        display:none;
+        z-index:1002;
+        box-shadow:0 6px 20px rgba(255,0,92,0.4);
+        animation:slideUp 0.4s ease;
+        font-weight:bold;
+        backdrop-filter:blur(10px);
+        border:1px solid rgba(255,255,255,0.2);
+    }
+    @keyframes slideUp{
+        from{transform:translateX(-50%) translateY(100px); opacity:0;}
+        to{transform:translateX(-50%) translateY(0); opacity:1;}
+    }
+    
+    /* Loading Indicator */
+    #loading{
+        position:fixed;
+        top:0;
+        left:0;
+        right:0;
+        bottom:0;
+        background:linear-gradient(135deg, #0b0b0c, #1a1a1a);
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        z-index:1003;
+        font-size:24px;
+        flex-direction:column;
+        gap:20px;
+    }
+    
+    .loader{
+        width:60px;
+        height:60px;
+        border:4px solid rgba(255,0,92,0.3);
+        border-top:4px solid #ff005c;
+        border-radius:50%;
+        animation:spin 1s linear infinite;
+    }
+    @keyframes spin{
+        0%{transform:rotate(0deg);}
+        100%{transform:rotate(360deg);}
+    }
+    
+    /* Responsive Design */
+    @media(max-width:1200px){
+        .container{
+            grid-template-columns:repeat(auto-fill,minmax(250px,1fr));
+            gap:20px;
+            padding:20px;
+        }
+        .card img{height:230px;}
+    }
+    
+    @media(max-width:768px){
+        .container{
+            grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+            gap:18px;
+            padding:18px;
+        }
+        .card{
+            min-height:480px;
+        }
+        .card img{height:200px;}
+        h1{font-size:24px;}
+        #formTitle{font-size:19px;}
+        #sideMenu button{font-size:16px; padding:12px;}
+    }
+    
+    @media(max-width:600px){
+        .container{
+            grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+            gap:15px;
+            padding:15px;
+        }
+        .card{
+            min-height:450px;
+        }
+        .card img{height:180px;}
+    }
+    
+    @media(max-width:480px){
+        .container{
+            grid-template-columns:1fr;
+            max-width:350px;
+            margin:0 auto;
+            padding:15px;
+        }
+        .card{
+            min-height:420px;
+        }
+        .card img{height:170px;}
+        .image-controls{gap:15px;}
+        .change-img{min-width:40px; padding:6px 10px;}
+    }
+    
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar{
+        width:10px;
+    }
+    ::-webkit-scrollbar-track{
+        background:#1a1a1a;
+        border-radius:10px;
+    }
+    ::-webkit-scrollbar-thumb{
+        background:linear-gradient(135deg, #ff005c, #ff2a82);
+        border-radius:10px;
+    }
+    ::-webkit-scrollbar-thumb:hover{
+        background:linear-gradient(135deg, #ff2a82, #ff5ca8);
+    }
+    
+    /* Card Number Badge */
+    .card-number{
+        position:absolute;
+        top:10px;
+        left:10px;
+        background:rgba(255,0,92,0.9);
+        color:white;
+        width:30px;
+        height:30px;
+        border-radius:50%;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:bold;
+        font-size:16px;
+        box-shadow:0 3px 8px rgba(0,0,0,0.3);
+        z-index:1;
+    }
+    
+    /* Empty State */
+    .empty-state{
+        grid-column:1/-1;
+        padding:60px 20px;
+        color:#888;
+        font-size:20px;
+        background:rgba(255,255,255,0.05);
+        border-radius:15px;
+        border:2px dashed rgba(255,0,92,0.3);
+        margin:20px;
+    }
+    
+    /* Image Fullscreen View */
+    .fullscreen-img{
+        position:fixed;
+        top:0;
+        left:0;
+        right:0;
+        bottom:0;
+        background:rgba(0,0,0,0.95);
+        display:none;
+        justify-content:center;
+        align-items:center;
+        z-index:1004;
+        padding:20px;
+    }
+    .fullscreen-img img{
+        max-width:90%;
+        max-height:90%;
+        border-radius:10px;
+        box-shadow:0 10px 30px rgba(0,0,0,0.5);
+    }
+    .close-fullscreen{
+        position:absolute;
+        top:20px;
+        left:20px;
+        background:#ff005c;
+        color:white;
+        border:none;
+        padding:10px 15px;
+        border-radius:10px;
+        cursor:pointer;
+        font-size:18px;
+    }
+    </style>
+</head>
+<body>
+
+<!-- PWA Install Banner -->
+<div id="installBanner">
+    <div style="margin-bottom:10px; font-weight:bold;">📱 تثبيت التطبيق</div>
+    <button onclick="installApp()">تثبيت</button>
+    <button onclick="hideInstallBanner()" style="background:transparent;color:white;border:1px solid white;">لاحقاً</button>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast"></div>
+
+<!-- Loading Indicator -->
+<div id="loading">
+    <div class="loader"></div>
+    <div>جاري تحميل التطبيق...</div>
+</div>
+
+<!-- Image Fullscreen View -->
+<div class="fullscreen-img" id="fullscreenImg">
+    <button class="close-fullscreen" onclick="closeFullscreen()">✕</button>
+    <img id="fullscreenImage" src="" alt="صورة مكبرة">
+</div>
+
+<div id="menuBtn" onclick="toggleMenu()">≡</div>
+<div id="sideMenu">
+    <button onclick="addCardBtn.click()"><span>➕</span> إضافة بطاقة</button>
+    <button onclick="removeCardBtn.click()"><span>❌</span> مسح آخر بطاقة</button>
+    <button onclick="newFormBtn.click()"><span>🆕</span> نموذج جديد</button>
+    <button onclick="exportBtn.click()"><span>💾</span> حفظ البيانات</button>
+    <button onclick="importBtn.click()"><span>📂</span> استيراد البيانات</button>
+    <button onclick="clearAllData()"><span>🗑️</span> مسح الكل</button>
+    <button onclick="showInstructions()"><span>❓</span> التعليمات</button>
+</div>
+
+<h1>رأيك في مختلف الأمور</h1>
+<h2 id="formTitle">نموذج تقييم الشخصيات</h2>
+
+<input type="file" id="filePicker" style="display:none" accept="image/*,application/json">
+<div class="container" id="cards">
+    <!-- Cards will be added here by JavaScript -->
+</div>
+
+<script>
+// Service Worker Registration for PWA
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register('sw.js').then(function(registration) {
+            console.log('ServiceWorker registration successful');
+        }).catch(function(err) {
+            console.log('ServiceWorker registration failed: ', err);
+        });
+    });
+}
+
+// PWA Install Prompt
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    setTimeout(() => {
+        document.getElementById('installBanner').style.display = 'block';
+    }, 3000);
+});
+
+function installApp() {
+    if(deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choiceResult) => {
+            if(choiceResult.outcome === 'accepted') {
+                showToast('تم تثبيت التطبيق بنجاح!');
+            }
+            deferredPrompt = null;
+        });
+    }
+    hideInstallBanner();
+}
+
+function hideInstallBanner() {
+    document.getElementById('installBanner').style.display = 'none';
+}
+
+// DOM Elements
+const cards = document.getElementById('cards');
+const formTitle = document.getElementById('formTitle');
+const addCardBtn = document.createElement("button");
+const removeCardBtn = document.createElement("button");
+const newFormBtn = document.createElement("button");
+const exportBtn = document.createElement("button");
+const importBtn = document.createElement("button");
+const filePicker = document.getElementById('filePicker');
+
+// Hide loading indicator
+window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+        document.getElementById('loading').style.display = 'none';
+    }, 500);
+});
+
+// Toast notification function
+function showToast(message, duration = 3000) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.style.display = 'block';
+    setTimeout(() => {
+        toast.style.display = 'none';
+    }, duration);
+}
+
+// Fullscreen image functions
+function showFullscreen(imgSrc) {
+    const fullscreenImg = document.getElementById('fullscreenImg');
+    const fullscreenImage = document.getElementById('fullscreenImage');
+    fullscreenImage.src = imgSrc;
+    fullscreenImg.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+}
+
+function closeFullscreen() {
+    document.getElementById('fullscreenImg').style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+// Side Menu Functions
+function toggleMenu(){
+    let menu = document.getElementById("sideMenu");
+    menu.style.width = menu.style.width == "300px" ? "0" : "300px";
+}
+
+// Close menu when clicking outside
+document.addEventListener('click', (e) => {
+    const menu = document.getElementById("sideMenu");
+    const menuBtn = document.getElementById("menuBtn");
+    if (menu.style.width === "300px" && !menu.contains(e.target) && !menuBtn.contains(e.target)) {
+        menu.style.width = "0";
+    }
+});
+
+// Change title
+formTitle.addEventListener("click", () => {
+    let newTitle = prompt("اكتب عنوان النموذج الجديد:", formTitle.innerText);
+    if(newTitle) {
+        formTitle.innerText = newTitle;
+        localStorage.setItem("formTitle", newTitle);
+        showToast("تم تغيير العنوان");
+    }
+});
+
+// Create cards
+function createCards(count, savedData = null, append = false) {
+    if(!append) cards.innerHTML = '';
+    let startIndex = append ? cards.children.length + 1 : 1;
+    
+    // Show empty state if no cards
+    if(count === 0) {
+        cards.innerHTML = '<div class="empty-state">👈 اضغط على زر "إضافة بطاقة" لبدء التقييم</div>';
+        return;
+    }
+    
+    for(let i = startIndex; i < startIndex + count; i++){
+        let savedInfo = savedData?.[i]?.info ?? localStorage.getItem("info"+i) ?? "";
+        let savedName = savedData?.[i]?.name ?? localStorage.getItem("name"+i) ?? "شخصية "+i;
+        let savedImgs = savedData?.[i]?.imgs ?? JSON.parse(localStorage.getItem("imgs"+i) ?? 
+            '["data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjgwIiBoZWlnaHQ9IjI1MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjgwIiBoZWlnaHQ9IjI1MCIgZmlsbD0iIzFhMWExYSIvPjx0ZXh0IHg9IjE0MCIgeT0iMTMwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjgiIGZpbGw9IiNmZmYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIHRleHQtcmVuZGVyaW5nPSJvcHRpbWl6ZUxlZ2liaWxpdHkiPuKckisnICsgaSArICfCo8K7PC90ZXh0Pjwvc3ZnPg=="]');
+        let imgIndex = savedData?.[i]?.imgIndex ?? parseInt(localStorage.getItem("imgIndex"+i) ?? 0);
+
+        cards.innerHTML += `
+        <div class="card" id="card${i}">
+            <div class="card-number">${i}</div>
+            <img id="img${i}" src="${savedImgs[imgIndex]}" alt="صورة ${savedName}" 
+                 onclick="showFullscreen('${savedImgs[imgIndex]}')" style="cursor:zoom-in">
+            <div class="image-controls">
+                <button class="change-img" onclick="changeImg(${i},-1)" title="الصورة السابقة">◀</button>
+                <button class="add-image-btn" onclick="addImage(${i})">➕ إضافة صورة</button>
+                <span class="image-count">${imgIndex + 1}/${savedImgs.length}</span>
+                <button class="change-img" onclick="changeImg(${i},1)" title="الصورة التالية">▶</button>
+            </div>
+            <div id="name${i}" class="name" contenteditable="true" spellcheck="false">${savedName}</div>
+            <button class="btn" onclick="toggleTextarea(${i})" id="toggleBtn${i}">📝 إظهار التفاصيل</button>
+            <textarea id="textarea${i}" style="display:none;" placeholder="اكتب تقييمك وتفاصيلك هنا..." spellcheck="true">${savedInfo}</textarea>
+        </div>`;
+
+        // Save name changes
+        document.getElementById("name"+i).addEventListener("input", () => {
+            localStorage.setItem("name"+i, document.getElementById("name"+i).innerText);
+        });
+        
+        // Save info changes
+        document.getElementById("textarea"+i).addEventListener("input", () => {
+            localStorage.setItem("info"+i, document.getElementById("textarea"+i).value);
+        });
+        
+        // Initialize storage
+        localStorage.setItem("imgs"+i, JSON.stringify(savedImgs));
+        localStorage.setItem("imgIndex"+i, imgIndex);
+    }
+}
+
+function changeImg(n, delta){
+    let imgs = JSON.parse(localStorage.getItem("imgs"+n));
+    let index = parseInt(localStorage.getItem("imgIndex"+n));
+    index = (index + delta + imgs.length) % imgs.length;
+    
+    const imgElement = document.getElementById("img"+n);
+    imgElement.src = imgs[index];
+    localStorage.setItem("imgIndex"+n, index);
+    
+    // Update image count display
+    const card = document.getElementById("card"+n);
+    const countSpan = card.querySelector('.image-count');
+    if(countSpan) {
+        countSpan.textContent = `${index + 1}/${imgs.length}`;
+    }
+    
+    // Update fullscreen image if open
+    const fullscreenImg = document.getElementById('fullscreenImage');
+    if(fullscreenImg && fullscreenImg.src.includes(`img${n}`)) {
+        fullscreenImg.src = imgs[index];
+    }
+    
+    showToast("تم تغيير الصورة");
+}
+
+function addImage(n){
+    filePicker.accept = "image/*";
+    filePicker.onchange = () => {
+        let file = filePicker.files[0];
+        if(!file) return;
+        
+        // Check file size (max 8MB)
+        if(file.size > 8 * 1024 * 1024) {
+            showToast("الحد الأقصى لحجم الصورة 8 ميجابايت", 4000);
+            return;
+        }
+        
+        // Check file type
+        if(!file.type.startsWith('image/')) {
+            showToast("الرجاء اختيار ملف صورة فقط", 4000);
+            return;
+        }
+        
+        let reader = new FileReader();
+        reader.onload = () => {
+            let imgs = JSON.parse(localStorage.getItem("imgs"+n) || "[]");
+            imgs.push(reader.result);
+            if(imgs.length > 8) imgs.shift(); // Keep last 8 images
+            localStorage.setItem("imgs"+n, JSON.stringify(imgs));
+            
+            const imgElement = document.getElementById("img"+n);
+            imgElement.src = imgs[imgs.length-1];
+            localStorage.setItem("imgIndex"+n, imgs.length-1);
+            
+            // Update image count display
+            const card = document.getElementById("card"+n);
+            const countSpan = card.querySelector('.image-count');
+            if(countSpan) {
+                countSpan.textContent = `${imgs.length}/${imgs.length}`;
+            }
+            
+            showToast("تم إضافة الصورة بنجاح");
+        }
+        reader.onerror = () => {
+            showToast("حدث خطأ في قراءة الصورة", 4000);
+        }
+        reader.readAsDataURL(file);
+    }
+    filePicker.click();
+}
+
+function toggleTextarea(n){
+    let ta = document.getElementById("textarea"+n);
+    let btn = document.getElementById("toggleBtn"+n);
+    
+    if(ta.style.display == "none") {
+        ta.style.display = "block";
+        btn.textContent = "📝 إخفاء التفاصيل";
+        btn.style.background = "linear-gradient(135deg, #00b88a, #00d4a0)";
+    } else {
+        ta.style.display = "none";
+        btn.textContent = "📝 إظهار التفاصيل";
+        btn.style.background = "linear-gradient(135deg, #ff005c, #ff2a82)";
+    }
+}
+
+// Side Menu Actions
+addCardBtn.onclick = () => {
+    createCards(1, null, true);
+    showToast("تمت إضافة بطاقة جديدة");
+}
+
+removeCardBtn.onclick = () => {
+    let total = cards.children.length;
+    if(total > 0){
+        if(confirm("هل أنت متأكد من حذف البطاقة الأخيرة؟")) {
+            cards.removeChild(cards.lastElementChild);
+            ["name","info","imgs","imgIndex"].forEach(k => localStorage.removeItem(k+total));
+            showToast("تم حذف البطاقة الأخيرة");
+            
+            // Show empty state if no cards left
+            if(cards.children.length === 0) {
+                cards.innerHTML = '<div class="empty-state">👈 اضغط على زر "إضافة بطاقة" لبدء التقييم</div>';
+            }
+        }
+    } else {
+        showToast("لا توجد بطاقات للحذف");
+    }
+}
+
+newFormBtn.onclick = () => {
+    let count = prompt("كم بطاقة تريد في النموذج الجديد؟", "12");
+    count = parseInt(count);
+    if(isNaN(count) || count < 1) return showToast("الرجاء إدخال رقم صحيح", 3000);
+    
+    if(confirm(`هل تريد إنشاء ${count} بطاقة جديدة؟ سيتم مسح جميع البيانات الحالية.`)){
+        let total = cards.children.length;
+        for(let i = 1; i <= total; i++) {
+            ["name","info","imgs","imgIndex"].forEach(k => localStorage.removeItem(k+i));
+        }
+        createCards(count);
+        showToast(`تم إنشاء ${count} بطاقة جديدة`);
+    }
+}
+
+exportBtn.onclick = () => {
+    let count = cards.children.length;
+    if(count === 0) {
+        showToast("لا توجد بيانات للحفظ", 3000);
+        return;
+    }
+    
+    let data = {
+        formTitle: formTitle.innerText,
+        cardsCount: count,
+        exportDate: new Date().toLocaleString('ar-SA'),
+        data: {}
+    };
+    
+    for(let i = 1; i <= count; i++){
+        data.data[i] = {
+            name: document.getElementById("name"+i)?.innerText || "",
+            info: document.getElementById("textarea"+i)?.value || "",
+            imgs: JSON.parse(localStorage.getItem("imgs"+i) || "[]"),
+            imgIndex: parseInt(localStorage.getItem("imgIndex"+i) || 0)
+        };
+    }
+    
+    let blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+    let fileName = prompt("اسم الملف للحفظ:", `بطاقات_تقييم_${new Date().toISOString().split('T')[0]}`);
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = (fileName || "بطاقات_تقييم") + ".json";
+    a.click();
+    showToast("تم حفظ البيانات بنجاح");
+}
+
+importBtn.onclick = () => {
+    filePicker.accept = "application/json";
+    filePicker.onchange = () => {
+        let file = filePicker.files[0];
+        if(!file) return;
+        
+        let reader = new FileReader();
+        reader.onload = () => {
+            try {
+                let importedData = JSON.parse(reader.result);
+                let data = importedData.data || importedData;
+                let max = Object.keys(data).length;
+                
+                // Clear existing data
+                let total = cards.children.length;
+                for(let i = 1; i <= total; i++) {
+                    ["name","info","imgs","imgIndex"].forEach(k => localStorage.removeItem(k+i));
+                }
+                
+                // Update form title if available
+                if(importedData.formTitle) {
+                    formTitle.innerText = importedData.formTitle;
+                    localStorage.setItem("formTitle", importedData.formTitle);
+                }
+                
+                createCards(max, data);
+                showToast(`تم استيراد ${max} بطاقة بنجاح`);
+            } catch(e) {
+                showToast("خطأ في ملف البيانات. تأكد من صحة الملف.", 4000);
+                console.error("Import error:", e);
+            }
+        }
+        reader.readAsText(file);
+    }
+    filePicker.click();
+}
+
+function clearAllData() {
+    if(confirm("⚠️ تحذير: هل أنت متأكد من مسح جميع البيانات؟\nهذا الإجراء لا يمكن التراجع عنه وسيحذف كل البطاقات والصور.")) {
+        localStorage.clear();
+        cards.innerHTML = '<div class="empty-state">👈 اضغط على زر "إضافة بطاقة" لبدء التقييم</div>';
+        formTitle.innerText = "نموذج تقييم الشخصيات";
+        localStorage.setItem("formTitle", "نموذج تقييم الشخصيات");
+        showToast("تم مسح جميع البيانات");
+    }
+}
+
+function showInstructions() {
+    alert(`📱 دليل الاستخدام الكامل:
+
+🎯 **الوظائف الأساسية:**
+1. ➕ إضافة بطاقة: إنشاء بطاقة تقييم جديدة
+2. ❌ مسح آخر بطاقة: حذف آخر بطاقة مضافة
+3. 🆕 نموذج جديد: إنشاء مجموعة جديدة من البطاقات
+4. 💾 حفظ البيانات: تصدير جميع البيانات إلى ملف JSON
+5. 📂 استيراد البيانات: استيراد بيانات محفوظة مسبقاً
+6. 🗑️ مسح الكل: حذف جميع البيانات
+
+🖼️ **إدارة الصور:**
+• اضغط على الصورة لعرضها بالحجم الكامل
+• استخدم ◀ ▶ لتغيير الصور
+• اضغط ➕ لإضافة صورة جديدة (يُسمح بـ 8 صور كحد أقصى)
+
+✏️ **تعديل المحتوى:**
+• اضغط على الاسم لتعديله مباشرة
+• اضغط "إظهار/إخفاء التفاصيل" لإضافة تقييم نصي
+• اضغط على العنوان الرئيسي لتغييره
+
+📱 **مميزات متقدمة:**
+• يعمل بدون إنترنت تماماً
+• يمكن تثبيته على الهاتف كتطبيق
+• حفظ تلقائي للبيانات
+• تصميم متجاوب مع جميع الشاشات
+• دعم الصور المحلية
+• تأمين البيانات في المتصفح
+
+💾 **نصيحة:** احفظ بياناتك بانتظام باستخدام "حفظ البيانات"`);
+}
+
+// Initialize on load
+window.onload = () => {
+    // Show loading indicator
+    document.getElementById('loading').style.display = 'flex';
+    
+    // Load saved title
+    let savedTitle = localStorage.getItem("formTitle");
+    if(savedTitle) formTitle.innerText = savedTitle;
+    
+    // Check if there's existing data
+    let hasData = false;
+    let maxCards = 0;
+    for(let i = 1; i <= 100; i++) {
+        if(localStorage.getItem("name"+i)) {
+            hasData = true;
+            maxCards = i;
+        }
+    }
+    
+    if(hasData && maxCards > 0) {
+        // Load existing cards
+        createCards(maxCards);
+        showToast(`تم تحميل ${maxCards} بطاقة`, 2000);
+    } else {
+        // Create default cards with delay for better UX
+        setTimeout(() => {
+            createCards(12);
+            showToast("مرحباً! تم إنشاء 12 بطاقة افتراضية", 2500);
+        }, 800);
+    }
+    
+    // Hide loading
+    setTimeout(() => {
+        document.getElementById('loading').style.display = 'none';
+    }, 1000);
+}
+
+// Auto-save when leaving page
+window.addEventListener('beforeunload', () => {
+    showToast("جارٍ حفظ البيانات...", 1000);
+});
+
+// Prevent context menu on images
+document.addEventListener('contextmenu', (e) => {
+    if(e.target.tagName === 'IMG') {
+        e.preventDefault();
+        showToast("اضغط على الصورة لعرضها بالحجم الكامل", 2000);
+    }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+    // Ctrl/Cmd + S to save
+    if((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        exportBtn.click();
+    }
+    
+    // Ctrl/Cmd + N for new form
+    if((e.ctrlKey || e.metaKey) && e.key === 'n') {
+        e.preventDefault();
+        newFormBtn.click();
+    }
+    
+    // Esc to close fullscreen
+    if(e.key === 'Escape') {
+        closeFullscreen();
+    }
+});
+
+// Initialize service worker
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(err => {
+            console.log('Service Worker registration failed:', err);
+        });
+    });
+}
+</script>
+
+</body>
+</html>
